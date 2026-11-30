@@ -8,9 +8,10 @@ header('X-Content-Type-Options: nosniff');
 $settings_file = __DIR__ . '/site_settings.json';
 
 $defaults = [
-    'punto_encuentro'  => 'Calle Larios 5, Málaga',
-    'telefono'         => '+34 951 234 567',
+    'punto_encuentro'  => 'Costado Ayuntamiento de Málaga',
+    'telefono'         => '+34 677228416',
     'cancelacion'      => 'Gratuita hasta 24h antes',
+    'pago'             => 'El día del tour en efectivo o tarjeta',
     'whatsapp'         => '',
     'logo_size'        => 72,
     // ── Hero ──────────────────────────────────────────

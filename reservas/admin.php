@@ -90,13 +90,14 @@ if (isset($_SESSION['admin']) && $_SERVER['REQUEST_METHOD'] === 'POST' && isset(
     $tours_file2 = __DIR__ . '/tours_data.json';
     $existing_t  = file_exists($tours_file2) ? (json_decode(file_get_contents($tours_file2), true) ?: []) : [];
     // Build updated list from POST
-    $ids     = $_POST['t_id']      ?? [];
-    $emojis  = $_POST['t_emoji']   ?? [];
-    $nombres = $_POST['t_nombre']  ?? [];
-    $descs   = $_POST['t_desc']    ?? [];
-    $durs    = $_POST['t_duracion']?? [];
-    $precios = $_POST['t_precio']  ?? [];
-    $activos = $_POST['t_activo']  ?? [];
+    $ids      = $_POST['t_id']             ?? [];
+    $emojis   = $_POST['t_emoji']          ?? [];
+    $nombres  = $_POST['t_nombre']         ?? [];
+    $descs    = $_POST['t_desc']           ?? [];
+    $durs     = $_POST['t_duracion']       ?? [];
+    $precios  = $_POST['t_precio']         ?? [];
+    $puntos   = $_POST['t_punto_encuentro']?? [];
+    $activos  = $_POST['t_activo']         ?? [];
     $newTours = [];
     $maxId = 0;
     foreach ($existing_t as $et) { if ((int)$et['id'] > $maxId) $maxId = (int)$et['id']; }
@@ -104,13 +105,14 @@ if (isset($_SESSION['admin']) && $_SERVER['REQUEST_METHOD'] === 'POST' && isset(
         $tid = (int)$tid;
         if ($tid === 0) { $maxId++; $tid = $maxId; }
         $newTours[] = [
-            'id'      => $tid,
-            'emoji'   => htmlspecialchars(strip_tags(trim($emojis[$i]   ?? '')), ENT_QUOTES, 'UTF-8'),
-            'nombre'  => htmlspecialchars(strip_tags(trim($nombres[$i]  ?? '')), ENT_QUOTES, 'UTF-8'),
-            'desc'    => htmlspecialchars(strip_tags(trim($descs[$i]    ?? '')), ENT_QUOTES, 'UTF-8'),
-            'duracion'=> htmlspecialchars(strip_tags(trim($durs[$i]     ?? '')), ENT_QUOTES, 'UTF-8'),
-            'precio'  => htmlspecialchars(strip_tags(trim($precios[$i]  ?? '')), ENT_QUOTES, 'UTF-8'),
-            'activo'  => isset($activos[$i]) && $activos[$i] === '1',
+            'id'              => $tid,
+            'emoji'           => htmlspecialchars(strip_tags(trim($emojis[$i]  ?? '')), ENT_QUOTES, 'UTF-8'),
+            'nombre'          => htmlspecialchars(strip_tags(trim($nombres[$i] ?? '')), ENT_QUOTES, 'UTF-8'),
+            'desc'            => htmlspecialchars(strip_tags(trim($descs[$i]   ?? '')), ENT_QUOTES, 'UTF-8'),
+            'duracion'        => htmlspecialchars(strip_tags(trim($durs[$i]    ?? '')), ENT_QUOTES, 'UTF-8'),
+            'precio'          => htmlspecialchars(strip_tags(trim($precios[$i] ?? '')), ENT_QUOTES, 'UTF-8'),
+            'punto_encuentro' => htmlspecialchars(strip_tags(trim($puntos[$i]  ?? '')), ENT_QUOTES, 'UTF-8'),
+            'activo'          => isset($activos[$i]) && $activos[$i] === '1',
         ];
     }
     file_put_contents($tours_file2, json_encode($newTours, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
@@ -173,10 +175,10 @@ if (isset($_SESSION['admin']) && $_SERVER['REQUEST_METHOD'] === 'POST' && isset(
         die('Token inválido');
     }
     $settings_file = __DIR__ . '/site_settings.json';
-    $defaults = ['punto_encuentro' => 'Calle Larios 5, Málaga', 'telefono' => '+34 951 234 567', 'cancelacion' => 'Gratuita hasta 24h antes', 'whatsapp' => '', 'logo_size' => 72, 'footer_direccion' => 'Calle Larios 5, Centro Histórico, Málaga, España', 'footer_telefono1' => '+34 951 234 567', 'footer_telefono2' => '+34 600 123 456', 'footer_email1' => 'hola@tuktuknorris.es', 'footer_email2' => 'reservas@tuktuknorris.es'];
+    $defaults = ['punto_encuentro' => 'Costado Ayuntamiento de Málaga', 'telefono' => '+34 677228416', 'cancelacion' => 'Gratuita hasta 24h antes', 'pago' => 'El día del tour en efectivo o tarjeta', 'whatsapp' => '', 'logo_size' => 72, 'footer_direccion' => 'Calle Larios 5, Centro Histórico, Málaga, España', 'footer_telefono1' => '+34 677228416', 'footer_telefono2' => '', 'footer_email1' => 'hola@tuktuknorris.es', 'footer_email2' => 'reservas@tuktuknorris.es'];
     $existing = file_exists($settings_file) ? (json_decode(file_get_contents($settings_file), true) ?: []) : [];
     $settings = array_merge($defaults, $existing);
-    foreach (['instagram', 'punto_encuentro', 'telefono', 'cancelacion', 'whatsapp', 'footer_direccion', 'footer_telefono1', 'footer_telefono2', 'footer_email1', 'footer_email2'] as $key) {
+    foreach (['instagram', 'punto_encuentro', 'telefono', 'cancelacion', 'pago', 'whatsapp', 'footer_direccion', 'footer_telefono1', 'footer_telefono2', 'footer_email1', 'footer_email2'] as $key) {
         if (isset($_POST[$key])) {
             $settings[$key] = htmlspecialchars(strip_tags(trim($_POST[$key])), ENT_QUOTES, 'UTF-8');
         }
@@ -469,9 +471,12 @@ table tr:hover td{background:#fafafa}
         <a href="admin.php?vista=config" class="<?= $view_mode === 'config' ? 'active' : '' ?>">
             <i class="fa fa-cog"></i> Configuración
         </a>
-        <a href="admin.php?vista=tutorial" class="<?= $view_mode === 'tutorial' ? 'active' : '' ?>" style="<?= $view_mode === 'tutorial' ? '' : 'color:#f0a500;font-weight:700;' ?>">
-            <i class="fa fa-book"></i> Tutorial
+        <div style="border-top:1px solid rgba(255,255,255,.1);margin:8px 0 6px;"></div>
+        <a href="admin.php?vista=tutorial" class="<?= $view_mode === 'tutorial' ? 'active' : '' ?>"
+            style="background:rgba(240,165,0,.15);border:1px solid rgba(240,165,0,.35);border-radius:8px;<?= $view_mode === 'tutorial' ? '' : 'color:#f0c040;font-weight:700;' ?>">
+            <i class="fa fa-book"></i> 📖 Tutorial / Ayuda
         </a>
+        <div style="border-top:1px solid rgba(255,255,255,.1);margin:6px 0 8px;"></div>
         <a href="../index.html" target="_blank"><i class="fa fa-globe"></i> Ver web</a>
         <a href="../reservar.html" target="_blank"><i class="fa fa-plus-circle"></i> Nueva reserva</a>
     </nav>
@@ -908,43 +913,78 @@ table tr:hover td{background:#fafafa}
             <i class="fa fa-plus"></i> Agregar tour
           </button>
         </div>
+        <style>
+        .tour_card{border:1.5px solid #e2e5eb;border-radius:12px;padding:20px 22px;margin-bottom:16px;background:#fafafa;position:relative;}
+        .tour_card:focus-within{border-color:#f0a500;background:#fffdf5;}
+        .tc_row1{display:grid;grid-template-columns:60px 1fr auto auto;gap:10px;align-items:center;margin-bottom:12px;}
+        .tc_row2{margin-bottom:10px;}
+        .tc_row3{display:grid;grid-template-columns:1fr 110px 110px;gap:10px;align-items:center;}
+        .tc_lbl{font-size:11px;font-weight:700;color:#aaa;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px;}
+        .tc_inp{border:1.5px solid #e2e5eb;border-radius:8px;padding:9px 12px;width:100%;box-sizing:border-box;font-size:14px;background:#fff;outline:none;font-family:inherit;}
+        .tc_inp:focus{border-color:#f0a500;}
+        .tc_ta{border:1.5px solid #e2e5eb;border-radius:8px;padding:10px 12px;width:100%;box-sizing:border-box;font-size:14px;background:#fff;outline:none;font-family:inherit;resize:vertical;min-height:80px;line-height:1.6;}
+        .tc_ta:focus{border-color:#f0a500;}
+        @media(max-width:600px){.tc_row1{grid-template-columns:50px 1fr auto auto;}.tc_row3{grid-template-columns:1fr 1fr;}}
+        </style>
         <form method="POST" action="admin.php?vista=tours2" id="tours2_form">
           <input type="hidden" name="save_tours_dynamic" value="1">
           <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?>">
           <div id="tours_rows">
             <?php foreach ($tours_list as $idx => $t): ?>
-            <div class="tour_row" style="border:1.5px solid #e2e5eb;border-radius:10px;padding:18px;margin-bottom:14px;position:relative;">
+            <div class="tour_card">
               <input type="hidden" name="t_id[]" value="<?= (int)$t['id'] ?>">
-              <div style="display:grid;grid-template-columns:60px 1fr 2fr 100px 100px 80px auto;gap:10px;align-items:center;">
-                <input type="text" name="t_emoji[]" value="<?= htmlspecialchars($t['emoji'] ?? '') ?>"
-                  placeholder="🏛️" style="font-size:22px;border:1.5px solid #e2e5eb;border-radius:8px;padding:8px;text-align:center;width:100%;box-sizing:border-box;">
-                <input type="text" name="t_nombre[]" value="<?= htmlspecialchars($t['nombre'] ?? '') ?>"
-                  placeholder="Nombre del tour" style="border:1.5px solid #e2e5eb;border-radius:8px;padding:9px 12px;width:100%;box-sizing:border-box;font-size:14px;">
-                <input type="text" name="t_desc[]" value="<?= htmlspecialchars($t['desc'] ?? '') ?>"
-                  placeholder="Descripción breve" style="border:1.5px solid #e2e5eb;border-radius:8px;padding:9px 12px;width:100%;box-sizing:border-box;font-size:13px;">
-                <input type="text" name="t_duracion[]" value="<?= htmlspecialchars($t['duracion'] ?? '') ?>"
-                  placeholder="90 min" style="border:1.5px solid #e2e5eb;border-radius:8px;padding:9px 12px;width:100%;box-sizing:border-box;font-size:13px;">
-                <div style="display:flex;align-items:center;border:1.5px solid #e2e5eb;border-radius:8px;padding:9px 12px;box-sizing:border-box;">
-                  <input type="text" name="t_precio[]" value="<?= htmlspecialchars($t['precio'] ?? '') ?>"
-                    placeholder="15" style="border:none;outline:none;width:100%;font-size:13px;">
-                  <span style="color:#aaa;font-size:12px;">€</span>
+              <!-- Fila 1: emoji · nombre · activo · eliminar -->
+              <div class="tc_row1">
+                <div>
+                  <div class="tc_lbl">Emoji</div>
+                  <input type="text" name="t_emoji[]" value="<?= htmlspecialchars($t['emoji'] ?? '') ?>"
+                    placeholder="🏛️" class="tc_inp" style="font-size:22px;text-align:center;padding:6px 4px;">
                 </div>
-                <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer;">
-                  <input type="checkbox" name="t_activo[]" value="1" <?= !empty($t['activo']) ? 'checked' : '' ?>>
+                <div>
+                  <div class="tc_lbl">Nombre del tour</div>
+                  <input type="text" name="t_nombre[]" value="<?= htmlspecialchars($t['nombre'] ?? '') ?>"
+                    placeholder="Ej: Centro Histórico" class="tc_inp" style="font-size:15px;font-weight:600;">
+                </div>
+                <label style="display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#aaa;cursor:pointer;white-space:nowrap;text-transform:uppercase;letter-spacing:.4px;padding-top:4px;">
+                  <input type="checkbox" name="t_activo[]" value="1" <?= !empty($t['activo']) ? 'checked' : '' ?> style="width:18px;height:18px;accent-color:#f0a500;">
                   Activo
                 </label>
-                <button type="button" onclick="this.closest('.tour_row').remove()"
-                  style="background:#fee;border:1.5px solid #f5c6cb;color:#c0392b;border-radius:8px;padding:8px 10px;cursor:pointer;font-size:14px;">
+                <button type="button" onclick="this.closest('.tour_card').remove()"
+                  style="background:#fee2e2;border:1.5px solid #fca5a5;color:#c0392b;border-radius:8px;padding:8px 11px;cursor:pointer;font-size:15px;align-self:flex-end;">
                   <i class="fa fa-trash"></i>
                 </button>
+              </div>
+              <!-- Fila 2: descripción (textarea grande) -->
+              <div class="tc_row2">
+                <div class="tc_lbl">Descripción del tour <span style="font-weight:400;text-transform:none;letter-spacing:0;">(visible en la web y en el PDF de reserva)</span></div>
+                <textarea name="t_desc[]" class="tc_ta" rows="3"
+                  placeholder="Describe el recorrido, los lugares que se visitan, qué incluye..."><?= htmlspecialchars($t['desc'] ?? '') ?></textarea>
+              </div>
+              <!-- Fila 3: punto de encuentro · duración · precio -->
+              <div class="tc_row3">
+                <div>
+                  <div class="tc_lbl">📍 Punto de encuentro</div>
+                  <input type="text" name="t_punto_encuentro[]" value="<?= htmlspecialchars($t['punto_encuentro'] ?? '') ?>"
+                    placeholder="Ej: Costado Ayuntamiento de Málaga" class="tc_inp">
+                </div>
+                <div>
+                  <div class="tc_lbl">⏱ Duración</div>
+                  <input type="text" name="t_duracion[]" value="<?= htmlspecialchars($t['duracion'] ?? '') ?>"
+                    placeholder="90 min" class="tc_inp">
+                </div>
+                <div>
+                  <div class="tc_lbl">💶 Precio p/p (€)</div>
+                  <div style="display:flex;align-items:center;border:1.5px solid #e2e5eb;border-radius:8px;background:#fff;padding:0 10px 0 0;overflow:hidden;">
+                    <input type="text" name="t_precio[]" value="<?= htmlspecialchars($t['precio'] ?? '') ?>"
+                      placeholder="15" style="border:none;outline:none;padding:9px 10px;font-size:14px;width:100%;background:transparent;font-family:inherit;">
+                    <span style="color:#aaa;font-size:13px;flex-shrink:0;">€</span>
+                  </div>
+                </div>
               </div>
             </div>
             <?php endforeach; ?>
           </div>
-          <div style="margin-top:8px;color:#aaa;font-size:12px;margin-bottom:20px;">
-            Columnas: Emoji · Nombre · Descripción · Duración · Precio (€) · Activo
-          </div>
-          <button type="submit" style="background:#f0a500;color:#fff;border:none;border-radius:8px;padding:13px 32px;font-size:15px;font-weight:800;cursor:pointer;">
+          <button type="submit" style="background:#f0a500;color:#fff;border:none;border-radius:8px;padding:13px 32px;font-size:15px;font-weight:800;cursor:pointer;margin-top:4px;">
             <i class="fa fa-save"></i> Guardar tours
           </button>
         </form>
@@ -952,21 +992,23 @@ table tr:hover td{background:#fafafa}
     </div>
     <script>
     function addTourRow() {
-        var row = document.createElement('div');
-        row.className = 'tour_row';
-        row.style.cssText = 'border:1.5px solid #e2e5eb;border-radius:10px;padding:18px;margin-bottom:14px;position:relative;';
-        row.innerHTML = '<input type="hidden" name="t_id[]" value="0">'
-            + '<div style="display:grid;grid-template-columns:60px 1fr 2fr 100px 100px 80px auto;gap:10px;align-items:center;">'
-            + '<input type="text" name="t_emoji[]" placeholder="🗺️" style="font-size:22px;border:1.5px solid #e2e5eb;border-radius:8px;padding:8px;text-align:center;width:100%;box-sizing:border-box;">'
-            + '<input type="text" name="t_nombre[]" placeholder="Nombre del tour" style="border:1.5px solid #e2e5eb;border-radius:8px;padding:9px 12px;width:100%;box-sizing:border-box;font-size:14px;">'
-            + '<input type="text" name="t_desc[]" placeholder="Descripción breve" style="border:1.5px solid #e2e5eb;border-radius:8px;padding:9px 12px;width:100%;box-sizing:border-box;font-size:13px;">'
-            + '<input type="text" name="t_duracion[]" placeholder="60 min" style="border:1.5px solid #e2e5eb;border-radius:8px;padding:9px 12px;width:100%;box-sizing:border-box;font-size:13px;">'
-            + '<div style="display:flex;align-items:center;border:1.5px solid #e2e5eb;border-radius:8px;padding:9px 12px;box-sizing:border-box;">'
-            + '<input type="text" name="t_precio[]" placeholder="12" style="border:none;outline:none;width:100%;font-size:13px;"><span style="color:#aaa;font-size:12px;">€</span></div>'
-            + '<label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer;"><input type="checkbox" name="t_activo[]" value="1" checked> Activo</label>'
-            + '<button type="button" onclick="this.closest(\'.tour_row\').remove()" style="background:#fee;border:1.5px solid #f5c6cb;color:#c0392b;border-radius:8px;padding:8px 10px;cursor:pointer;font-size:14px;"><i class="fa fa-trash"></i></button>'
-            + '</div>';
-        document.getElementById('tours_rows').appendChild(row);
+        var r = document.createElement('div');
+        r.className = 'tour_card';
+        r.innerHTML = '<input type="hidden" name="t_id[]" value="0">'
+          + '<div class="tc_row1">'
+          +   '<div><div class="tc_lbl">Emoji</div><input type="text" name="t_emoji[]" placeholder="🗺️" class="tc_inp" style="font-size:22px;text-align:center;padding:6px 4px;"></div>'
+          +   '<div><div class="tc_lbl">Nombre del tour</div><input type="text" name="t_nombre[]" placeholder="Nombre del tour" class="tc_inp" style="font-size:15px;font-weight:600;"></div>'
+          +   '<label style="display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#aaa;cursor:pointer;white-space:nowrap;text-transform:uppercase;letter-spacing:.4px;padding-top:4px;"><input type="checkbox" name="t_activo[]" value="1" checked style="width:18px;height:18px;accent-color:#f0a500;"> Activo</label>'
+          +   '<button type="button" onclick="this.closest(\'.tour_card\').remove()" style="background:#fee2e2;border:1.5px solid #fca5a5;color:#c0392b;border-radius:8px;padding:8px 11px;cursor:pointer;font-size:15px;align-self:flex-end;"><i class="fa fa-trash"></i></button>'
+          + '</div>'
+          + '<div class="tc_row2"><div class="tc_lbl">Descripción del tour <span style="font-weight:400;text-transform:none;letter-spacing:0;">(visible en la web y en el PDF de reserva)</span></div><textarea name="t_desc[]" class="tc_ta" rows="3" placeholder="Describe el recorrido, los lugares que se visitan, qué incluye..."></textarea></div>'
+          + '<div class="tc_row3">'
+          +   '<div><div class="tc_lbl">📍 Punto de encuentro</div><input type="text" name="t_punto_encuentro[]" placeholder="Costado Ayuntamiento de Málaga" class="tc_inp"></div>'
+          +   '<div><div class="tc_lbl">⏱ Duración</div><input type="text" name="t_duracion[]" placeholder="90 min" class="tc_inp"></div>'
+          +   '<div><div class="tc_lbl">💶 Precio p/p (€)</div><div style="display:flex;align-items:center;border:1.5px solid #e2e5eb;border-radius:8px;background:#fff;padding:0 10px 0 0;overflow:hidden;"><input type="text" name="t_precio[]" placeholder="15" style="border:none;outline:none;padding:9px 10px;font-size:14px;width:100%;background:transparent;font-family:inherit;"><span style="color:#aaa;font-size:13px;flex-shrink:0;">€</span></div></div>'
+          + '</div>';
+        document.getElementById('tours_rows').appendChild(r);
+        r.querySelector('input[name="t_nombre[]"]').focus();
     }
     </script>
 
@@ -1101,7 +1143,7 @@ table tr:hover td{background:#fafafa}
     <!-- Configuración General -->
     <?php
     $settings_file_adm = __DIR__ . '/site_settings.json';
-    $defaults_adm = ['instagram' => '', 'punto_encuentro' => 'Calle Larios 5, Málaga', 'telefono' => '+34 951 234 567', 'cancelacion' => 'Gratuita hasta 24h antes', 'whatsapp' => '', 'logo_size' => 72, 'footer_direccion' => 'Calle Larios 5, Centro Histórico, Málaga, España', 'footer_telefono1' => '+34 951 234 567', 'footer_telefono2' => '+34 600 123 456', 'footer_email1' => 'hola@tuktuknorris.es', 'footer_email2' => 'reservas@tuktuknorris.es'];
+    $defaults_adm = ['instagram' => '', 'punto_encuentro' => 'Costado Ayuntamiento de Málaga', 'telefono' => '+34 677228416', 'cancelacion' => 'Gratuita hasta 24h antes', 'pago' => 'El día del tour en efectivo o tarjeta', 'whatsapp' => '', 'logo_size' => 72, 'footer_direccion' => 'Calle Larios 5, Centro Histórico, Málaga, España', 'footer_telefono1' => '+34 677228416', 'footer_telefono2' => '', 'footer_email1' => 'hola@tuktuknorris.es', 'footer_email2' => 'reservas@tuktuknorris.es'];
     $existing_adm = file_exists($settings_file_adm) ? (json_decode(file_get_contents($settings_file_adm), true) ?: []) : [];
     $cfg_adm = array_merge($defaults_adm, $existing_adm);
     ?>
@@ -1138,7 +1180,7 @@ table tr:hover td{background:#fafafa}
                         style="width:100%;padding:11px 14px;border:1.5px solid #e2e5eb;border-radius:8px;font-size:14px;outline:none;box-sizing:border-box;">
                 </div>
 
-                <div style="margin-bottom:28px;">
+                <div style="margin-bottom:20px;">
                     <label style="display:block;font-size:13px;font-weight:700;color:#444;margin-bottom:7px;">
                         <i class="fa fa-times-circle-o" style="color:#f0a500;margin-right:6px;"></i> Política de cancelación
                     </label>
@@ -1146,6 +1188,17 @@ table tr:hover td{background:#fafafa}
                         value="<?= htmlspecialchars($cfg_adm['cancelacion'], ENT_QUOTES, 'UTF-8') ?>"
                         placeholder="Ej: Gratuita hasta 24h antes"
                         style="width:100%;padding:11px 14px;border:1.5px solid #e2e5eb;border-radius:8px;font-size:14px;outline:none;box-sizing:border-box;">
+                </div>
+
+                <div style="margin-bottom:28px;">
+                    <label style="display:block;font-size:13px;font-weight:700;color:#444;margin-bottom:7px;">
+                        <i class="fa fa-credit-card" style="color:#f0a500;margin-right:6px;"></i> Método de pago
+                    </label>
+                    <input type="text" name="pago"
+                        value="<?= htmlspecialchars($cfg_adm['pago'] ?? 'El día del tour en efectivo o tarjeta', ENT_QUOTES, 'UTF-8') ?>"
+                        placeholder="Ej: El día del tour en efectivo o tarjeta"
+                        style="width:100%;padding:11px 14px;border:1.5px solid #e2e5eb;border-radius:8px;font-size:14px;outline:none;box-sizing:border-box;">
+                    <span style="font-size:11px;color:#aaa;margin-top:4px;display:block;">Se muestra en el formulario de reserva como información de pago.</span>
                 </div>
 
                 <?php $logo_sz = max(30, min(300, (int)($cfg_adm['logo_size'] ?? 72))); ?>
@@ -1312,6 +1365,29 @@ table tr:hover td{background:#fafafa}
                     <label style="display:block;font-size:12px;font-weight:700;color:#555;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;">URL del sitio</label>
                     <input type="text" name="site_url" value="<?= $esc($ak['site_url'] ?? 'https://www.tuktuknorris.es') ?>" placeholder="https://www.tuktuknorris.es" style="<?= $inp_style ?>">
                 </div>
+                <!-- Tutorial Stripe inline -->
+                <details style="margin-top:18px;">
+                    <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#635bff;user-select:none;">
+                        📖 ¿Cómo obtener las claves de Stripe? (haz clic para ver el tutorial)
+                    </summary>
+                    <div style="margin-top:12px;background:#f5f4ff;border-radius:10px;padding:16px 20px;font-size:13px;color:#333;line-height:1.75;">
+                        <ol style="padding-left:18px;margin:0;">
+                            <li><strong>Crea tu cuenta</strong> en <strong>stripe.com</strong> → <em>Comenzar ahora</em>. Verifica tu email.</li>
+                            <li><strong>Activa los pagos reales</strong>: en Stripe ve a <em>Configuración → Negocio</em> y rellena tus datos de empresa o autónomo, país España, y tu IBAN para recibir los cobros.</li>
+                            <li><strong>Obtén las claves</strong>: menú lateral → <em>Desarrolladores → Claves de API</em>.<br>
+                                · Clave pública: empieza por <code style="background:#e8e6ff;padding:1px 5px;border-radius:4px;">pk_live_</code><br>
+                                · Clave secreta: haz clic en <em>Mostrar</em>, empieza por <code style="background:#e8e6ff;padding:1px 5px;border-radius:4px;">sk_live_</code>
+                            </li>
+                            <li><strong>Crea el Webhook</strong>: <em>Desarrolladores → Webhooks → Añadir endpoint</em>.<br>
+                                URL: <code style="background:#e8e6ff;padding:1px 5px;border-radius:4px;">https://www.tuktuknorris.es/reservas/stripe_checkout.php</code><br>
+                                Evento: <code style="background:#e8e6ff;padding:1px 5px;border-radius:4px;">checkout.session.completed</code><br>
+                                Copia la <em>Signing Secret</em> que empieza por <code style="background:#e8e6ff;padding:1px 5px;border-radius:4px;">whsec_</code>
+                            </li>
+                            <li><strong>Modo test</strong>: mientras pruebas usa claves <code style="background:#e8e6ff;padding:1px 5px;border-radius:4px;">pk_test_</code> / <code style="background:#e8e6ff;padding:1px 5px;border-radius:4px;">sk_test_</code> y la tarjeta <code style="background:#e8e6ff;padding:1px 5px;border-radius:4px;">4242 4242 4242 4242</code> con cualquier fecha futura.</li>
+                            <li>Cuando todo funcione, cambia al <strong>modo live</strong> (toggle arriba a la derecha en Stripe) y vuelve a copiar las claves live aquí.</li>
+                        </ol>
+                    </div>
+                </details>
             </div>
 
             <div style="background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.06);padding:24px 28px;margin-bottom:20px;">
@@ -1356,6 +1432,59 @@ table tr:hover td{background:#fafafa}
                 <i class="fa fa-save"></i> Guardar claves
             </button>
         </form>
+
+        <!-- ── Prueba de WhatsApp ─────────────────────────────── -->
+        <div style="background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.06);padding:24px 28px;margin-top:24px;">
+            <h3 style="font-size:15px;font-weight:800;color:#1a1a2e;margin:0 0 4px;display:flex;align-items:center;gap:8px;">
+                <i class="fa fa-whatsapp" style="color:#25d366;font-size:18px;"></i> Probar WhatsApp
+            </h3>
+            <p style="color:#888;font-size:12px;margin:0 0 16px;">Envía un mensaje de prueba a cualquier número para verificar que la integración con Evolution funciona.</p>
+            <div id="wa_test_result" style="display:none;border-radius:8px;padding:11px 16px;margin-bottom:14px;font-size:13px;font-weight:600;"></div>
+            <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;">
+                <div style="flex:1;min-width:200px;">
+                    <label style="display:block;font-size:11px;font-weight:700;color:#aaa;text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px;">Número destino (con prefijo país, sin +)</label>
+                    <input type="text" id="wa_test_number" placeholder="34612345678"
+                        style="width:100%;padding:11px 14px;border:1.5px solid #e2e5eb;border-radius:8px;font-size:14px;box-sizing:border-box;outline:none;font-family:monospace;">
+                </div>
+                <button onclick="enviarWATest()" id="wa_test_btn"
+                    style="background:#25d366;color:#fff;border:none;border-radius:8px;padding:11px 22px;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;">
+                    <i class="fa fa-paper-plane"></i> Enviar prueba
+                </button>
+            </div>
+            <p style="color:#aaa;font-size:11px;margin:10px 0 0;">Solo funciona si ya guardaste la URL, instancia y API key de Evolution arriba. El mensaje llegará con el texto de prueba de TukTuk Norris.</p>
+        </div>
+        <script>
+        function enviarWATest() {
+            var num = document.getElementById('wa_test_number').value.trim().replace(/\D/g, '');
+            var btn = document.getElementById('wa_test_btn');
+            var res = document.getElementById('wa_test_result');
+            if (!num) { alert('Introduce un número de WhatsApp'); return; }
+            btn.disabled = true;
+            btn.textContent = 'Enviando...';
+            res.style.display = 'none';
+            fetch('wa_test.php', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                body: 'number=' + encodeURIComponent(num) + '&csrf_token=<?= $_SESSION['csrf_token'] ?>'
+            }).then(r => r.json()).then(d => {
+                res.style.display = 'block';
+                if (d.success) {
+                    res.style.background = '#e8f5e9'; res.style.color = '#2e7d32'; res.style.border = '1.5px solid #a5d6a7';
+                    res.textContent = '✅ Mensaje enviado correctamente al número ' + num;
+                } else {
+                    res.style.background = '#fee'; res.style.color = '#c0392b'; res.style.border = '1.5px solid #f5c6cb';
+                    res.textContent = '❌ Error: ' + (d.message || 'No se pudo enviar. Verifica la URL, instancia y API key de Evolution.');
+                }
+            }).catch(() => {
+                res.style.display = 'block';
+                res.style.background = '#fee'; res.style.color = '#c0392b'; res.style.border = '1.5px solid #f5c6cb';
+                res.textContent = '❌ Error de red. Recarga la página e inténtalo de nuevo.';
+            }).finally(() => {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa fa-paper-plane"></i> Enviar prueba';
+            });
+        }
+        </script>
     </div>
 
     <?php elseif ($view_mode === 'tutorial'): ?>

@@ -49,13 +49,14 @@ if ($method === 'POST') {
         $clean = [];
         foreach ($tours as $t) {
             $clean[] = [
-                'id'      => (int)($t['id'] ?? 0),
-                'emoji'   => htmlspecialchars(strip_tags(trim($t['emoji']   ?? '')), ENT_QUOTES, 'UTF-8'),
-                'nombre'  => htmlspecialchars(strip_tags(trim($t['nombre']  ?? '')), ENT_QUOTES, 'UTF-8'),
-                'desc'    => htmlspecialchars(strip_tags(trim($t['desc']    ?? '')), ENT_QUOTES, 'UTF-8'),
-                'duracion'=> htmlspecialchars(strip_tags(trim($t['duracion']?? '')), ENT_QUOTES, 'UTF-8'),
-                'precio'  => htmlspecialchars(strip_tags(trim($t['precio']  ?? '')), ENT_QUOTES, 'UTF-8'),
-                'activo'  => !empty($t['activo']),
+                'id'              => (int)($t['id'] ?? 0),
+                'emoji'           => htmlspecialchars(strip_tags(trim($t['emoji']            ?? '')), ENT_QUOTES, 'UTF-8'),
+                'nombre'          => htmlspecialchars(strip_tags(trim($t['nombre']           ?? '')), ENT_QUOTES, 'UTF-8'),
+                'desc'            => htmlspecialchars(strip_tags(trim($t['desc']             ?? '')), ENT_QUOTES, 'UTF-8'),
+                'duracion'        => htmlspecialchars(strip_tags(trim($t['duracion']         ?? '')), ENT_QUOTES, 'UTF-8'),
+                'precio'          => htmlspecialchars(strip_tags(trim($t['precio']           ?? '')), ENT_QUOTES, 'UTF-8'),
+                'punto_encuentro' => htmlspecialchars(strip_tags(trim($t['punto_encuentro']  ?? '')), ENT_QUOTES, 'UTF-8'),
+                'activo'          => !empty($t['activo']),
             ];
         }
         file_put_contents($tours_file, json_encode($clean, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
