@@ -330,7 +330,7 @@ Author: PixelNx
 								Suspendissendt molestie turpis nec lacinia vehicula.</p>
 							<h4 class="torfollow-heading">Síguenos</h4>
 							<ul class="tor_follow_link">
-								<li><a href="#"><i class="fa fa-instagram" aria-hidden="true"></i></a></li>
+								<li><a id="ig_link" href="https://www.instagram.com/tuktuknorris2026" target="_blank" rel="noopener noreferrer"><i class="fa fa-instagram" aria-hidden="true"></i></a></li>
 								<li><a href="#"><i class="fa fa-facebook" aria-hidden="true"></i></a></li>
 								<li><a href="#"><i class="fa fa-linkedin" aria-hidden="true"></i></a></li>
 								<li><a href="#"><i class="fa fa-whatsapp" aria-hidden="true"></i></a></li>
@@ -468,6 +468,7 @@ Author: PixelNx
     document.querySelectorAll('img[data-img-slot="site_logo"]').forEach(function(img){
       img.style.height = sz + 'px'; img.style.width = 'auto';
     });
+    if (s.instagram) { var igl = document.getElementById('ig_link'); if (igl) igl.href = s.instagram; }
     if (s.whatsapp) {
       var wbtn = document.getElementById('whatsapp_btn');
       if (wbtn) { wbtn.href = 'https://wa.me/' + s.whatsapp; wbtn.style.display = 'flex'; }

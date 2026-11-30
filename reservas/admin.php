@@ -174,7 +174,7 @@ if (isset($_SESSION['admin']) && $_SERVER['REQUEST_METHOD'] === 'POST' && isset(
     $defaults = ['punto_encuentro' => 'Calle Larios 5, Málaga', 'telefono' => '+34 951 234 567', 'cancelacion' => 'Gratuita hasta 24h antes', 'whatsapp' => '', 'logo_size' => 72, 'footer_direccion' => 'Calle Larios 5, Centro Histórico, Málaga, España', 'footer_telefono1' => '+34 951 234 567', 'footer_telefono2' => '+34 600 123 456', 'footer_email1' => 'hola@tuktuknorris.es', 'footer_email2' => 'reservas@tuktuknorris.es'];
     $existing = file_exists($settings_file) ? (json_decode(file_get_contents($settings_file), true) ?: []) : [];
     $settings = array_merge($defaults, $existing);
-    foreach (['punto_encuentro', 'telefono', 'cancelacion', 'whatsapp', 'footer_direccion', 'footer_telefono1', 'footer_telefono2', 'footer_email1', 'footer_email2'] as $key) {
+    foreach (['instagram', 'punto_encuentro', 'telefono', 'cancelacion', 'whatsapp', 'footer_direccion', 'footer_telefono1', 'footer_telefono2', 'footer_email1', 'footer_email2'] as $key) {
         if (isset($_POST[$key])) {
             $settings[$key] = htmlspecialchars(strip_tags(trim($_POST[$key])), ENT_QUOTES, 'UTF-8');
         }
@@ -1096,7 +1096,7 @@ table tr:hover td{background:#fafafa}
     <!-- Configuración General -->
     <?php
     $settings_file_adm = __DIR__ . '/site_settings.json';
-    $defaults_adm = ['punto_encuentro' => 'Calle Larios 5, Málaga', 'telefono' => '+34 951 234 567', 'cancelacion' => 'Gratuita hasta 24h antes', 'whatsapp' => '', 'logo_size' => 72, 'footer_direccion' => 'Calle Larios 5, Centro Histórico, Málaga, España', 'footer_telefono1' => '+34 951 234 567', 'footer_telefono2' => '+34 600 123 456', 'footer_email1' => 'hola@tuktuknorris.es', 'footer_email2' => 'reservas@tuktuknorris.es'];
+    $defaults_adm = ['instagram' => '', 'punto_encuentro' => 'Calle Larios 5, Málaga', 'telefono' => '+34 951 234 567', 'cancelacion' => 'Gratuita hasta 24h antes', 'whatsapp' => '', 'logo_size' => 72, 'footer_direccion' => 'Calle Larios 5, Centro Histórico, Málaga, España', 'footer_telefono1' => '+34 951 234 567', 'footer_telefono2' => '+34 600 123 456', 'footer_email1' => 'hola@tuktuknorris.es', 'footer_email2' => 'reservas@tuktuknorris.es'];
     $existing_adm = file_exists($settings_file_adm) ? (json_decode(file_get_contents($settings_file_adm), true) ?: []) : [];
     $cfg_adm = array_merge($defaults_adm, $existing_adm);
     ?>
@@ -1176,6 +1176,17 @@ table tr:hover td{background:#fafafa}
                 }
                 </script>
 
+                <div style="margin-bottom:24px;">
+                    <label style="display:block;font-size:13px;font-weight:700;color:#444;margin-bottom:7px;">
+                        <i class="fa fa-instagram" style="color:#e1306c;margin-right:6px;"></i> Instagram (URL del perfil)
+                    </label>
+                    <input type="url" name="instagram"
+                        value="<?= htmlspecialchars($cfg_adm['instagram'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                        placeholder="https://www.instagram.com/tunegocio"
+                        style="width:100%;padding:11px 14px;border:1.5px solid #e2e5eb;border-radius:8px;font-size:14px;outline:none;box-sizing:border-box;">
+                    <span style="font-size:11px;color:#aaa;margin-top:4px;display:block;">URL completa del perfil de Instagram. Aparece en el footer de todas las páginas.</span>
+                </div>
+
                 <div style="margin-bottom:28px;">
                     <label style="display:block;font-size:13px;font-weight:700;color:#444;margin-bottom:7px;">
                         <i class="fa fa-whatsapp" style="color:#25d366;margin-right:6px;"></i> Número de WhatsApp (botón flotante)
@@ -1184,7 +1195,7 @@ table tr:hover td{background:#fafafa}
                         value="<?= htmlspecialchars($cfg_adm['whatsapp'], ENT_QUOTES, 'UTF-8') ?>"
                         placeholder="Ej: 34612345678 (sin + ni espacios)"
                         style="width:100%;padding:11px 14px;border:1.5px solid #e2e5eb;border-radius:8px;font-size:14px;outline:none;box-sizing:border-box;">
-                    <span style="font-size:11px;color:#aaa;margin-top:4px;display:block;">Incluye el código de país sin el +. Ej: 34612345678</span>
+                    <span style="font-size:11px;color:#aaa;margin-top:4px;display:block;">Incluye el código de país sin el +. Ej: 34612345678 — aparece como botón verde flotante en todas las páginas.</span>
                 </div>
 
                 <hr style="margin:28px 0;border:none;border-top:1.5px solid #f0f0f0;">
