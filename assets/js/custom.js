@@ -527,14 +527,16 @@ $(".submitForm").on('click', function() {
             contentType: false,
             processData: false
         }).done(function(resp){
-            console.log(resp);
-            if(resp == 1){
-                targetForm.find('input').val('');
+            var data = (typeof resp === 'string') ? JSON.parse(resp) : resp;
+            if(data && data.success){
+                targetForm.find('input:not([type=hidden])').val('');
                 targetForm.find('textarea').val('');
-                errroTarget.html('<p style="color:green;">Mail has been sent successfully.</p>');
-            }else{
-                errroTarget.html('<p style="color:red;">Something went wrong please try again latter.</p>');
+                errroTarget.html('<p style="color:green;font-weight:bold;padding:10px 0;">✓ ' + (data.message || '¡Mensaje enviado con éxito!') + '</p>');
+            } else {
+                errroTarget.html('<p style="color:red;padding:10px 0;">✗ ' + (data && data.message ? data.message : 'Error al enviar. Por favor inténtalo de nuevo.') + '</p>');
             }
+        }).fail(function(){
+            errroTarget.html('<p style="color:red;padding:10px 0;">✗ Error de conexión. Por favor inténtalo de nuevo.</p>');
         });
     }
 });
