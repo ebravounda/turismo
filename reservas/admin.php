@@ -447,7 +447,7 @@ table tr:hover td{background:#fafafa}
 <div class="sidebar" id="admin_sidebar">
     <div class="brand"><h3>🛺 TukTuk Norris</h3><p>Panel Admin</p></div>
     <nav>
-        <a href="admin.php" class="<?= $view_mode !== 'todas' ? 'active' : '' ?>">
+        <a href="admin.php" class="<?= in_array($view_mode, ['dia','semana']) ? 'active' : '' ?>">
             <i class="fa fa-calendar"></i> Horario
         </a>
         <a href="admin.php?vista=todas" class="<?= $view_mode === 'todas' ? 'active' : '' ?>">
@@ -491,8 +491,24 @@ table tr:hover td{background:#fafafa}
                     <?= date('l, j \d\e F \d\e Y', strtotime($filter_date)) ?>
                 <?php elseif ($view_mode === 'semana'): ?>
                     Semana del <?= date('j M', strtotime($week_start_nav)) ?> al <?= date('j M Y', strtotime($week_end_nav)) ?>
-                <?php else: ?>
+                <?php elseif ($view_mode === 'todas'): ?>
                     Todas las reservas
+                <?php elseif ($view_mode === 'precios'): ?>
+                    Precios
+                <?php elseif ($view_mode === 'imagenes'): ?>
+                    Imágenes
+                <?php elseif ($view_mode === 'tours2'): ?>
+                    Gestionar Tours
+                <?php elseif ($view_mode === 'textos'): ?>
+                    Textos del inicio
+                <?php elseif ($view_mode === 'apikeys'): ?>
+                    APIs y Pagos
+                <?php elseif ($view_mode === 'config'): ?>
+                    Configuración
+                <?php elseif ($view_mode === 'tutorial'): ?>
+                    📖 Tutorial / Ayuda
+                <?php else: ?>
+                    Panel de administración
                 <?php endif; ?>
             </h1>
             <div class="date_info">Hoy es <?= date('l, j \d\e F \d\e Y') ?></div>
@@ -1366,7 +1382,7 @@ table tr:hover td{background:#fafafa}
                     <input type="text" name="site_url" value="<?= $esc($ak['site_url'] ?? 'https://www.tuktuknorris.es') ?>" placeholder="https://www.tuktuknorris.es" style="<?= $inp_style ?>">
                 </div>
                 <!-- Tutorial Stripe inline -->
-                <details style="margin-top:18px;">
+                <details open style="margin-top:18px;">
                     <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#635bff;user-select:none;">
                         📖 ¿Cómo obtener las claves de Stripe? (haz clic para ver el tutorial)
                     </summary>

@@ -5,7 +5,6 @@
  * Mensajes variados para reducir riesgo de ban.
  */
 require_once __DIR__ . '/config.php';
-require_once __DIR__ . '/settings.php';
 
 function enviarWhatsappReserva(array $r): bool {
     if (empty(EVOLUTION_API_URL) || empty(EVOLUTION_INSTANCE) || empty(EVOLUTION_API_KEY)) {

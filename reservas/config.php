@@ -44,6 +44,22 @@ define('EVOLUTION_API_KEY',      !empty($_ttn_ak['evo_api_key'])      ? $_ttn_ak
 define('EVOLUTION_ADMIN_NUMBER', !empty($_ttn_ak['evo_admin_number']) ? $_ttn_ak['evo_admin_number'] : '');
 unset($_ttn_api_file, $_ttn_ak);
 
+// ── Ajustes del sitio (site_settings.json) ────────────────────
+function getSettings(): array {
+    $file = __DIR__ . '/site_settings.json';
+    $defaults = [
+        'punto_encuentro' => 'Costado Ayuntamiento de Málaga',
+        'telefono'        => '+34 677228416',
+        'cancelacion'     => 'Gratuita hasta 24h antes',
+        'pago'            => 'El día del tour en efectivo o tarjeta',
+        'site_name'       => 'TukTuk Norris',
+        'whatsapp'        => '',
+    ];
+    if (!file_exists($file)) return $defaults;
+    $data = json_decode(file_get_contents($file), true);
+    return is_array($data) ? array_merge($defaults, $data) : $defaults;
+}
+
 // ── Conexión PDO (no tocar) ────────────────────────────────────
 function getDB(): PDO {
     static $pdo = null;
