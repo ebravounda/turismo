@@ -2,7 +2,36 @@
 require_once __DIR__ . '/config.php';
 
 header('Content-Type: application/json; charset=utf-8');
-header('Access-Control-Allow-Origin: *');
+
+// CORS: solo el propio dominio
+$allowed_origins = [SITE_URL, 'https://tuktuknorris.es', 'http://localhost', 'http://127.0.0.1'];
+$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+if (in_array(rtrim($origin, '/'), $allowed_origins, true)) {
+    header('Access-Control-Allow-Origin: ' . $origin);
+} else {
+    header('Access-Control-Allow-Origin: ' . SITE_URL);
+}
+header('Vary: Origin');
+
+// Rate limiting básico: máx. 5 reservas por IP en 10 minutos
+$_ttn_rl_dir  = sys_get_temp_dir() . '/ttn_rl';
+$_ttn_rl_ip   = md5($_SERVER['REMOTE_ADDR'] ?? 'x');
+$_ttn_rl_file = $_ttn_rl_dir . '/' . $_ttn_rl_ip . '.json';
+if (!is_dir($_ttn_rl_dir)) @mkdir($_ttn_rl_dir, 0700, true);
+$_ttn_rl_data = [];
+if (file_exists($_ttn_rl_file)) {
+    $_ttn_rl_data = json_decode(file_get_contents($_ttn_rl_file), true) ?: [];
+    // Eliminar entradas de más de 10 minutos
+    $_ttn_rl_data = array_filter($_ttn_rl_data, fn($t) => $t > time() - 600);
+}
+if (count($_ttn_rl_data) >= 5) {
+    http_response_code(429);
+    echo json_encode(['success' => false, 'message' => 'Demasiadas solicitudes. Por favor, espera unos minutos.']);
+    exit;
+}
+$_ttn_rl_data[] = time();
+@file_put_contents($_ttn_rl_file, json_encode(array_values($_ttn_rl_data)));
+unset($_ttn_rl_dir, $_ttn_rl_ip, $_ttn_rl_file, $_ttn_rl_data);
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);

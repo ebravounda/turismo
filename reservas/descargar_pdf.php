@@ -1,5 +1,12 @@
 <?php
 require_once __DIR__ . '/config.php';
+session_start();
+
+if (!isset($_SESSION['admin'])) {
+    http_response_code(403);
+    die('Acceso denegado.');
+}
+
 require_once __DIR__ . '/pdf_generator.php';
 
 $res_id = preg_replace('/[^A-Z0-9\-]/', '', strtoupper($_GET['res_id'] ?? ''));

@@ -7,6 +7,8 @@ header('X-Frame-Options: DENY');
 header('X-Content-Type-Options: nosniff');
 header('X-XSS-Protection: 1; mode=block');
 header('Referrer-Policy: same-origin');
+header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'");
 
 // ── Session timeout (30 min inactivity) ────────────────────────
 if (isset($_SESSION['admin'])) {
@@ -466,6 +468,9 @@ table tr:hover td{background:#fafafa}
         </a>
         <a href="admin.php?vista=config" class="<?= $view_mode === 'config' ? 'active' : '' ?>">
             <i class="fa fa-cog"></i> Configuración
+        </a>
+        <a href="admin.php?vista=tutorial" class="<?= $view_mode === 'tutorial' ? 'active' : '' ?>" style="<?= $view_mode === 'tutorial' ? '' : 'color:#f0a500;font-weight:700;' ?>">
+            <i class="fa fa-book"></i> Tutorial
         </a>
         <a href="../index.html" target="_blank"><i class="fa fa-globe"></i> Ver web</a>
         <a href="../reservar.html" target="_blank"><i class="fa fa-plus-circle"></i> Nueva reserva</a>
@@ -1268,6 +1273,18 @@ table tr:hover td{background:#fafafa}
     ?>
     <div class="content_card" style="max-width:720px;">
         <h2 style="font-size:20px;font-weight:800;color:#1a1a2e;margin:0 0 6px;"><i class="fa fa-key" style="color:#f0a500;margin-right:8px;"></i>APIs y Pagos</h2>
+        <div style="background:#fff3cd;border:2px solid #ffc107;border-radius:12px;padding:16px 20px;margin-bottom:20px;display:flex;align-items:flex-start;gap:14px;">
+            <span style="font-size:28px;flex-shrink:0;line-height:1;">⚠️</span>
+            <div>
+                <strong style="font-size:14px;color:#856404;display:block;margin-bottom:4px;">¡ZONA DE PELIGRO — Solo modificar si sabes lo que haces!</strong>
+                <span style="font-size:13px;color:#856404;line-height:1.6;">
+                    Estos campos contienen las claves secretas de Stripe, Resend y WhatsApp.
+                    <strong>Si borras o cambias un valor incorrecto, el sistema de pagos y notificaciones dejará de funcionar.</strong>
+                    Solo modifica algo aquí si Stripe, Resend o Evolution te ha dado una clave nueva.
+                    Si algo deja de funcionar, consulta la pestaña <strong>Tutorial</strong> para restaurar la configuración.
+                </span>
+            </div>
+        </div>
         <p style="color:#888;font-size:13px;margin:0 0 24px;">Configura las claves de Stripe, Resend (email) y Evolution (WhatsApp). Se guardan en el servidor de forma segura.</p>
         <?php if ($apikeys_ok): ?>
         <div style="background:#e8f5e9;border:1.5px solid #a5d6a7;border-radius:10px;padding:14px 18px;margin-bottom:20px;color:#2e7d32;font-weight:700;"><i class="fa fa-check-circle"></i> Claves guardadas correctamente.</div>
@@ -1340,6 +1357,277 @@ table tr:hover td{background:#fafafa}
             </button>
         </form>
     </div>
+
+    <?php elseif ($view_mode === 'tutorial'): ?>
+    <!-- ════ TUTORIAL ════ -->
+    <style>
+    .tut_section{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.06);padding:28px 32px;margin-bottom:24px}
+    .tut_section h3{font-size:17px;font-weight:800;color:#1a1a2e;margin:0 0 6px;display:flex;align-items:center;gap:10px}
+    .tut_section h3 .tut_icon{font-size:22px}
+    .tut_section p{color:#555;font-size:14px;line-height:1.7;margin:8px 0}
+    .tut_section ul,.tut_section ol{color:#555;font-size:14px;line-height:1.9;padding-left:22px;margin:8px 0}
+    .tut_section li{margin-bottom:2px}
+    .tut_step{display:flex;gap:14px;padding:12px 0;border-top:1px solid #f4f4f4}
+    .tut_step:first-of-type{border-top:none;padding-top:0}
+    .tut_num{width:28px;height:28px;border-radius:50%;background:#f0a500;color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+    .tut_step_body strong{font-size:14px;font-weight:700;display:block;margin-bottom:3px;color:#1a1a2e}
+    .tut_step_body p{margin:3px 0;font-size:13.5px;color:#666}
+    .tut_warn{background:#fff3cd;border:1.5px solid #ffc107;border-radius:10px;padding:13px 18px;margin:12px 0;font-size:13px;color:#856404;display:flex;gap:10px;align-items:flex-start}
+    .tut_info{background:#e8f4ff;border:1.5px solid #bee3f8;border-radius:10px;padding:13px 18px;margin:12px 0;font-size:13px;color:#1a4a7a;display:flex;gap:10px;align-items:flex-start}
+    .tut_ok{background:#e8f5e9;border:1.5px solid #a5d6a7;border-radius:10px;padding:13px 18px;margin:12px 0;font-size:13px;color:#2e7d32;display:flex;gap:10px;align-items:flex-start}
+    .tut_code{background:#1e1c18;color:#e8e4d8;border-radius:8px;padding:10px 14px;font-family:monospace;font-size:12.5px;margin:8px 0;line-height:1.6}
+    .tut_tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+    .tut_tab{padding:7px 16px;border-radius:20px;border:1.5px solid #e2e5eb;font-size:12.5px;font-weight:700;cursor:pointer;color:#555;background:#fafafa}
+    .tut_tab.active,.tut_tab:hover{background:#f0a500;color:#fff;border-color:#f0a500}
+    .tut_panel{display:none}.tut_panel.active{display:block}
+    </style>
+    <div class="content_card" style="max-width:800px;">
+        <h2 style="font-size:20px;font-weight:800;color:#1a1a2e;margin:0 0 4px;"><i class="fa fa-book" style="color:#f0a500;margin-right:8px;"></i>Tutorial — Cómo usar el panel</h2>
+        <p style="color:#888;font-size:13px;margin:0 0 24px;">Guía rápida para gestionar el sitio sin romper nada.</p>
+
+        <div class="tut_tabs">
+            <button class="tut_tab active" onclick="showTut('tours')">🗺️ Tours y precios</button>
+            <button class="tut_tab" onclick="showTut('horarios')">📅 Horarios</button>
+            <button class="tut_tab" onclick="showTut('reservas')">📋 Reservas</button>
+            <button class="tut_tab" onclick="showTut('textos')">✏️ Textos e imágenes</button>
+            <button class="tut_tab" onclick="showTut('config')">⚙️ Configuración</button>
+            <button class="tut_tab" onclick="showTut('apis')">🔐 APIs</button>
+        </div>
+
+        <!-- ── TOURS ── -->
+        <div class="tut_panel active" id="tut_tours">
+            <div class="tut_section">
+                <h3><span class="tut_icon">🗺️</span> Gestionar Tours y Precios</h3>
+
+                <div class="tut_warn"><span>⚠️</span><span>Hay <strong>dos lugares</strong> donde se definen los tours: la pestaña <em>Gestionar Tours</em> y la pestaña <em>Precios</em>. Los tours de <em>Gestionar Tours</em> son los que aparecen en la web y en el formulario de reserva. <em>Precios</em> es una tabla de respaldo que se usa si no hay tours dinámicos.</span></div>
+
+                <div class="tut_step">
+                    <div class="tut_num">1</div>
+                    <div class="tut_step_body">
+                        <strong>Crear o editar un tour → Pestaña "Gestionar Tours"</strong>
+                        <p>Haz clic en <strong>+ Añadir tour</strong>. Rellena: emoji, nombre, descripción, duración y precio por persona. Marca "Activo" para que aparezca en la web.</p>
+                        <p>El <strong>nombre del tour</strong> es el que verá el cliente y el que aparece en las reservas. No lo cambies si ya hay reservas con ese nombre.</p>
+                    </div>
+                </div>
+                <div class="tut_step">
+                    <div class="tut_num">2</div>
+                    <div class="tut_step_body">
+                        <strong>Cambiar el precio de un tour</strong>
+                        <p>En <em>Gestionar Tours</em>, edita el campo <em>Precio</em> del tour y guarda. El precio se multiplica automáticamente por el número de personas al reservar.</p>
+                    </div>
+                </div>
+                <div class="tut_step">
+                    <div class="tut_num">3</div>
+                    <div class="tut_step_body">
+                        <strong>Desactivar un tour temporalmente</strong>
+                        <p>Desmarca la casilla <em>Activo</em> en el tour y guarda. El tour desaparecerá del formulario de reserva en la web inmediatamente. No borra reservas existentes.</p>
+                    </div>
+                </div>
+                <div class="tut_step">
+                    <div class="tut_num">4</div>
+                    <div class="tut_step_body">
+                        <strong>Eliminar un tour</strong>
+                        <p>Usa el botón 🗑️ del tour en <em>Gestionar Tours</em>. Las reservas antiguas con ese tour seguirán en la base de datos.</p>
+                    </div>
+                </div>
+                <div class="tut_ok"><span>✅</span><span>Después de guardar, abre la web en otra pestaña y comprueba que el tour aparece o desaparece en el formulario.</span></div>
+            </div>
+        </div>
+
+        <!-- ── HORARIOS ── -->
+        <div class="tut_panel" id="tut_horarios">
+            <div class="tut_section">
+                <h3><span class="tut_icon">📅</span> Ver y gestionar horarios</h3>
+                <p>El sistema no limita automáticamente las horas disponibles: el cliente elige la hora libremente en el formulario. El control de disponibilidad lo haces tú manualmente.</p>
+
+                <div class="tut_step">
+                    <div class="tut_num">1</div>
+                    <div class="tut_step_body">
+                        <strong>Ver las reservas del día</strong>
+                        <p>Desde la pantalla principal (<em>Horario</em>), usa los botones <strong>← Anterior / Hoy / Siguiente →</strong> para navegar entre días. También puedes seleccionar una fecha en el selector de calendario.</p>
+                    </div>
+                </div>
+                <div class="tut_step">
+                    <div class="tut_num">2</div>
+                    <div class="tut_step_body">
+                        <strong>Ver la semana de un vistazo</strong>
+                        <p>Haz clic en el botón <em>Semana</em> para ver todas las reservas de la semana agrupadas por día.</p>
+                    </div>
+                </div>
+                <div class="tut_step">
+                    <div class="tut_num">3</div>
+                    <div class="tut_step_body">
+                        <strong>Confirmar o cancelar una reserva</strong>
+                        <p>En la tabla de reservas, usa los botones de acción: ✓ confirmar, ⏳ pendiente, ✕ cancelar. El estado se cambia al instante.</p>
+                        <p>Las reservas pagadas online con Stripe se confirman automáticamente.</p>
+                    </div>
+                </div>
+                <div class="tut_step">
+                    <div class="tut_num">4</div>
+                    <div class="tut_step_body">
+                        <strong>Descargar el PDF de una reserva</strong>
+                        <p>En la columna de acciones, haz clic en el icono 📄. Se abre el PDF de confirmación que el cliente recibió por email.</p>
+                    </div>
+                </div>
+                <div class="tut_info"><span>ℹ️</span><span>Si quieres controlar los horarios disponibles (por ejemplo, bloquear las 14:00), tendrías que editar el archivo <code>reservar.html</code> y quitar esa hora del selector. Avisa a tu técnico para hacerlo.</span></div>
+            </div>
+        </div>
+
+        <!-- ── RESERVAS ── -->
+        <div class="tut_panel" id="tut_reservas">
+            <div class="tut_section">
+                <h3><span class="tut_icon">📋</span> Gestionar reservas</h3>
+
+                <div class="tut_step">
+                    <div class="tut_num">1</div>
+                    <div class="tut_step_body">
+                        <strong>Ver todas las reservas</strong>
+                        <p>Haz clic en <em>Todas las reservas</em> en el menú. Las reservas están ordenadas de más reciente a más antigua.</p>
+                    </div>
+                </div>
+                <div class="tut_step">
+                    <div class="tut_num">2</div>
+                    <div class="tut_step_body">
+                        <strong>Contactar con un cliente</strong>
+                        <p>En la columna <em>Contacto</em> tienes el email, teléfono y un enlace directo a WhatsApp del cliente. El enlace de WhatsApp abre una conversación con un mensaje predefinido.</p>
+                    </div>
+                </div>
+                <div class="tut_step">
+                    <div class="tut_num">3</div>
+                    <div class="tut_step_body">
+                        <strong>Eliminar una reserva</strong>
+                        <p>Usa el botón 🗑️. Se pedirá confirmación. <strong>Esta acción es irreversible.</strong> Solo elimina reservas de prueba o erróneas.</p>
+                    </div>
+                </div>
+                <div class="tut_step">
+                    <div class="tut_num">4</div>
+                    <div class="tut_step_body">
+                        <strong>Las reservas con 💳 (pago online)</strong>
+                        <p>El icono 💳 indica que el cliente pagó online con Stripe. El importe aparece en verde debajo. Estas reservas se confirman automáticamente.</p>
+                        <p>Las reservas sin 💳 son reservas manuales o sin pago todavía.</p>
+                    </div>
+                </div>
+                <div class="tut_step">
+                    <div class="tut_num">5</div>
+                    <div class="tut_step_body">
+                        <strong>Necesidades especiales</strong>
+                        <p>Si el cliente marcó necesidades (silla de niño, silla de ruedas, etc.) aparecen en su email de confirmación y en el PDF.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── TEXTOS E IMÁGENES ── -->
+        <div class="tut_panel" id="tut_textos">
+            <div class="tut_section">
+                <h3><span class="tut_icon">✏️</span> Cambiar textos e imágenes del sitio</h3>
+
+                <div class="tut_step">
+                    <div class="tut_num">1</div>
+                    <div class="tut_step_body">
+                        <strong>Cambiar los títulos y textos de la web</strong>
+                        <p>Ve a la pestaña <em>Textos del inicio</em>. Puedes cambiar el título principal (hero), el subtítulo, los textos de cada sección, los testimonios y los nombres del equipo. Haz clic en <strong>Guardar cambios</strong> y recarga la web.</p>
+                    </div>
+                </div>
+                <div class="tut_step">
+                    <div class="tut_num">2</div>
+                    <div class="tut_step_body">
+                        <strong>Cambiar las imágenes</strong>
+                        <p>Ve a la pestaña <em>Imágenes</em>. Verás miniaturas de las imágenes actuales. Haz clic en <em>Cambiar</em> junto a la que quieras reemplazar y sube la nueva imagen. Las imágenes deben ser JPG o PNG.</p>
+                        <p><strong>Tamaño recomendado:</strong> mínimo 1200×800 px para las imágenes grandes del hero.</p>
+                    </div>
+                </div>
+                <div class="tut_step">
+                    <div class="tut_num">3</div>
+                    <div class="tut_step_body">
+                        <strong>Cambiar el tamaño del logo</strong>
+                        <p>En <em>Configuración</em>, hay un campo <em>Tamaño del logo</em>. El valor predeterminado es 120 px. Auméntalo o disminúyelo según necesites.</p>
+                    </div>
+                </div>
+                <div class="tut_warn"><span>⚠️</span><span>No subas imágenes de más de 2MB. Las imágenes muy pesadas ralentizan el sitio y pueden no subirse correctamente.</span></div>
+            </div>
+        </div>
+
+        <!-- ── CONFIGURACIÓN ── -->
+        <div class="tut_panel" id="tut_config">
+            <div class="tut_section">
+                <h3><span class="tut_icon">⚙️</span> Configuración del sitio</h3>
+                <p>En la pestaña <em>Configuración</em> puedes cambiar los datos de contacto que aparecen en la web.</p>
+
+                <div class="tut_step">
+                    <div class="tut_num">1</div>
+                    <div class="tut_step_body">
+                        <strong>Cambiar el número de WhatsApp del botón flotante</strong>
+                        <p>Escribe el número en formato internacional sin espacios ni símbolos: <strong>34612345678</strong> (34 = prefijo España).</p>
+                    </div>
+                </div>
+                <div class="tut_step">
+                    <div class="tut_num">2</div>
+                    <div class="tut_step_body">
+                        <strong>Cambiar el enlace de Instagram</strong>
+                        <p>Pega la URL completa de tu perfil de Instagram, por ejemplo: <code>https://www.instagram.com/tuktuknorris2026</code>. El icono de Instagram en el footer de todas las páginas usará este enlace.</p>
+                    </div>
+                </div>
+                <div class="tut_step">
+                    <div class="tut_num">3</div>
+                    <div class="tut_step_body">
+                        <strong>Cambiar el punto de encuentro o teléfono</strong>
+                        <p>Edita los campos <em>Punto de encuentro</em> y <em>Teléfono</em> y guarda. Los cambios se reflejan en la web inmediatamente.</p>
+                    </div>
+                </div>
+                <div class="tut_step">
+                    <div class="tut_num">4</div>
+                    <div class="tut_step_body">
+                        <strong>Cambiar la contraseña del panel admin</strong>
+                        <p>La contraseña se cambia editando el archivo <code>reservas/config.php</code> en el servidor (a través del Administrador de Archivos de Plesk). Busca la línea <code>ADMIN_PASS</code> y cambia el valor.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── APIS ── -->
+        <div class="tut_panel" id="tut_apis">
+            <div class="tut_section">
+                <h3><span class="tut_icon">🔐</span> APIs — ¿Cuándo y cómo tocar esta sección?</h3>
+
+                <div class="tut_warn"><span>⚠️</span><strong>Regla de oro: solo entra en la pestaña "APIs y Pagos" si Stripe, Resend o Evolution te ha dado una clave nueva.</strong> Si entras y guardas sin poner todos los datos correctos, los pagos y los emails dejarán de funcionar.</div>
+
+                <div class="tut_step">
+                    <div class="tut_num">🏦</div>
+                    <div class="tut_step_body">
+                        <strong>Stripe — ¿Cuándo actualizo las claves?</strong>
+                        <p>Cuando cambiéis del modo <em>test</em> al modo <em>live</em> (claves que empiezan por <code>pk_live_</code> / <code>sk_live_</code>). También si regeneráis las claves en el panel de Stripe por seguridad.</p>
+                        <p>Tras cambiar las claves de Stripe, haz una reserva de prueba para verificar que el pago funciona.</p>
+                    </div>
+                </div>
+                <div class="tut_step">
+                    <div class="tut_num">✉️</div>
+                    <div class="tut_step_body">
+                        <strong>Resend — ¿Cuándo actualizo la API key?</strong>
+                        <p>Solo si la clave de Resend caduca o la revocáis. Las claves de Resend no caducan a no ser que las borréis manualmente.</p>
+                        <p>También actualiza el <em>Email del admin</em> si quieres recibir las copias en otra dirección.</p>
+                    </div>
+                </div>
+                <div class="tut_step">
+                    <div class="tut_num">📱</div>
+                    <div class="tut_step_body">
+                        <strong>Evolution (WhatsApp) — ¿Cuándo actualizo?</strong>
+                        <p>Si cambias de servidor Evolution, si regeneras la API key o si cambias el número de WhatsApp del admin.</p>
+                    </div>
+                </div>
+                <div class="tut_ok"><span>✅</span><span>Si algo deja de funcionar después de tocar las APIs, comprueba que copiaste la clave completa y sin espacios al principio ni al final.</span></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    function showTut(id) {
+        document.querySelectorAll('.tut_panel').forEach(function(p){ p.classList.remove('active'); });
+        document.querySelectorAll('.tut_tab').forEach(function(b){ b.classList.remove('active'); });
+        document.getElementById('tut_'+id).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+    </script>
 
     <?php elseif ($view_mode !== 'precios' && $view_mode !== 'imagenes'): ?>
     <!-- Tabla -->
