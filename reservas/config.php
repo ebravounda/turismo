@@ -29,13 +29,19 @@ ini_set('session.use_strict_mode', 1);
 $_ttn_api_file = __DIR__ . '/api_keys.json';
 $_ttn_ak = file_exists($_ttn_api_file) ? (json_decode(file_get_contents($_ttn_api_file), true) ?: []) : [];
 
-define('STRIPE_PUBLIC_KEY',    !empty($_ttn_ak['stripe_public'])  ? $_ttn_ak['stripe_public']  : 'pk_test_REPLACE_WITH_YOUR_KEY');
-define('STRIPE_SECRET_KEY',    !empty($_ttn_ak['stripe_secret'])  ? $_ttn_ak['stripe_secret']  : 'sk_test_REPLACE_WITH_YOUR_KEY');
-define('STRIPE_WEBHOOK_SECRET',!empty($_ttn_ak['stripe_webhook']) ? $_ttn_ak['stripe_webhook'] : 'whsec_REPLACE_WITH_YOUR_WEBHOOK_SECRET');
-define('SITE_URL',             !empty($_ttn_ak['site_url'])       ? $_ttn_ak['site_url']       : 'https://www.tuktuknorris.es');
-define('TWILIO_ACCOUNT_SID',   !empty($_ttn_ak['twilio_sid'])     ? $_ttn_ak['twilio_sid']     : 'ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx');
-define('TWILIO_AUTH_TOKEN',    !empty($_ttn_ak['twilio_token'])   ? $_ttn_ak['twilio_token']   : 'your_auth_token_here');
-define('TWILIO_WHATSAPP_FROM', !empty($_ttn_ak['twilio_from'])    ? $_ttn_ak['twilio_from']    : '+14155238886');
+define('STRIPE_PUBLIC_KEY',      !empty($_ttn_ak['stripe_public'])    ? $_ttn_ak['stripe_public']    : 'pk_test_REPLACE_WITH_YOUR_KEY');
+define('STRIPE_SECRET_KEY',      !empty($_ttn_ak['stripe_secret'])    ? $_ttn_ak['stripe_secret']    : 'sk_test_REPLACE_WITH_YOUR_KEY');
+define('STRIPE_WEBHOOK_SECRET',  !empty($_ttn_ak['stripe_webhook'])   ? $_ttn_ak['stripe_webhook']   : 'whsec_REPLACE_WITH_YOUR_WEBHOOK_SECRET');
+define('SITE_URL',               !empty($_ttn_ak['site_url'])         ? $_ttn_ak['site_url']         : 'https://www.tuktuknorris.es');
+// Resend (email)
+define('RESEND_API_KEY',         !empty($_ttn_ak['resend_api_key'])   ? $_ttn_ak['resend_api_key']   : '');
+define('RESEND_FROM_EMAIL',      !empty($_ttn_ak['resend_from'])      ? $_ttn_ak['resend_from']      : 'reservas@tuktuknorris.es');
+define('ADMIN_EMAIL',            !empty($_ttn_ak['admin_email'])      ? $_ttn_ak['admin_email']      : 'hola@tuktuknorris.es');
+// Evolution (WhatsApp)
+define('EVOLUTION_API_URL',      !empty($_ttn_ak['evo_url'])          ? rtrim($_ttn_ak['evo_url'],'/') : '');
+define('EVOLUTION_INSTANCE',     !empty($_ttn_ak['evo_instance'])     ? $_ttn_ak['evo_instance']     : '');
+define('EVOLUTION_API_KEY',      !empty($_ttn_ak['evo_api_key'])      ? $_ttn_ak['evo_api_key']      : '');
+define('EVOLUTION_ADMIN_NUMBER', !empty($_ttn_ak['evo_admin_number']) ? $_ttn_ak['evo_admin_number'] : '');
 unset($_ttn_api_file, $_ttn_ak);
 
 // ── Conexión PDO (no tocar) ────────────────────────────────────

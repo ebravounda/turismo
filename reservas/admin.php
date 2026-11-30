@@ -192,7 +192,11 @@ if (isset($_SESSION['admin']) && $_SERVER['REQUEST_METHOD'] === 'POST' && isset(
     if (!hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'] ?? '')) die('Token inválido');
     $api_file = __DIR__ . '/api_keys.json';
     $keys = [];
-    foreach (['stripe_public','stripe_secret','stripe_webhook','twilio_sid','twilio_token','twilio_from','site_url'] as $k) {
+    foreach ([
+        'stripe_public','stripe_secret','stripe_webhook','site_url',
+        'resend_api_key','resend_from','admin_email',
+        'evo_url','evo_instance','evo_api_key','evo_admin_number',
+    ] as $k) {
         $keys[$k] = trim($_POST[$k] ?? '');
     }
     file_put_contents($api_file, json_encode($keys, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
@@ -1253,7 +1257,7 @@ table tr:hover td{background:#fafafa}
     ?>
     <div class="content_card" style="max-width:720px;">
         <h2 style="font-size:20px;font-weight:800;color:#1a1a2e;margin:0 0 6px;"><i class="fa fa-key" style="color:#f0a500;margin-right:8px;"></i>APIs y Pagos</h2>
-        <p style="color:#888;font-size:13px;margin:0 0 24px;">Configura las claves de Stripe para pagos y Twilio para WhatsApp. Se guardan en el servidor de forma segura.</p>
+        <p style="color:#888;font-size:13px;margin:0 0 24px;">Configura las claves de Stripe, Resend (email) y Evolution (WhatsApp). Se guardan en el servidor de forma segura.</p>
         <?php if ($apikeys_ok): ?>
         <div style="background:#e8f5e9;border:1.5px solid #a5d6a7;border-radius:10px;padding:14px 18px;margin-bottom:20px;color:#2e7d32;font-weight:700;"><i class="fa fa-check-circle"></i> Claves guardadas correctamente.</div>
         <?php endif; ?>
@@ -1282,20 +1286,41 @@ table tr:hover td{background:#fafafa}
                 </div>
             </div>
 
-            <div style="background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.06);padding:24px 28px;margin-bottom:24px;">
-                <h3 style="font-size:15px;font-weight:800;color:#1a1a2e;margin:0 0 4px;display:flex;align-items:center;gap:8px;"><i class="fa fa-whatsapp" style="color:#25d366;"></i> Twilio — WhatsApp automático</h3>
-                <p style="color:#888;font-size:12px;margin:0 0 20px;">Para envío automático de confirmaciones por WhatsApp. Obtén las claves en <strong>console.twilio.com</strong></p>
+            <div style="background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.06);padding:24px 28px;margin-bottom:20px;">
+                <h3 style="font-size:15px;font-weight:800;color:#1a1a2e;margin:0 0 4px;display:flex;align-items:center;gap:8px;"><span style="color:#0d9373;font-size:18px;">✉</span> Resend — Emails automáticos</h3>
+                <p style="color:#888;font-size:12px;margin:0 0 20px;">Envío de confirmaciones por email con PDF adjunto. Obtén tu API key en <strong>resend.com/api-keys</strong></p>
                 <div style="margin-bottom:16px;">
-                    <label style="display:block;font-size:12px;font-weight:700;color:#555;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;">Account SID</label>
-                    <input type="text" name="twilio_sid" value="<?= $esc($ak['twilio_sid'] ?? '') ?>" placeholder="ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" style="<?= $inp_style ?>">
+                    <label style="display:block;font-size:12px;font-weight:700;color:#555;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;">API Key de Resend <span style="color:#888;font-weight:400;">— empieza por re_</span></label>
+                    <input type="password" name="resend_api_key" value="<?= $esc($ak['resend_api_key'] ?? '') ?>" placeholder="re_xxxxxxxxxxxxxxxxxxxx" style="<?= $inp_style ?>">
                 </div>
                 <div style="margin-bottom:16px;">
-                    <label style="display:block;font-size:12px;font-weight:700;color:#555;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;">Auth Token</label>
-                    <input type="password" name="twilio_token" value="<?= $esc($ak['twilio_token'] ?? '') ?>" placeholder="Tu auth token" style="<?= $inp_style ?>">
+                    <label style="display:block;font-size:12px;font-weight:700;color:#555;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;">Email de envío (From) <span style="color:#888;font-weight:400;">— debe ser de tu dominio verificado en Resend</span></label>
+                    <input type="email" name="resend_from" value="<?= $esc($ak['resend_from'] ?? 'reservas@tuktuknorris.es') ?>" placeholder="reservas@tuktuknorris.es" style="<?= $inp_style ?>">
                 </div>
                 <div style="margin-bottom:0;">
-                    <label style="display:block;font-size:12px;font-weight:700;color:#555;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;">Número WhatsApp Twilio <span style="color:#888;font-weight:400;">— ej: +14155238886</span></label>
-                    <input type="text" name="twilio_from" value="<?= $esc($ak['twilio_from'] ?? '') ?>" placeholder="+14155238886" style="<?= $inp_style ?>">
+                    <label style="display:block;font-size:12px;font-weight:700;color:#555;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;">Email del admin (recibe copia de cada reserva)</label>
+                    <input type="email" name="admin_email" value="<?= $esc($ak['admin_email'] ?? 'hola@tuktuknorris.es') ?>" placeholder="hola@tuktuknorris.es" style="<?= $inp_style ?>">
+                </div>
+            </div>
+
+            <div style="background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.06);padding:24px 28px;margin-bottom:24px;">
+                <h3 style="font-size:15px;font-weight:800;color:#1a1a2e;margin:0 0 4px;display:flex;align-items:center;gap:8px;"><i class="fa fa-whatsapp" style="color:#25d366;"></i> Evolution — WhatsApp automático</h3>
+                <p style="color:#888;font-size:12px;margin:0 0 20px;">Envío de WhatsApp al cliente y al admin via Evolution API (auto-hosted). El número del cliente se toma del formulario de reserva.</p>
+                <div style="margin-bottom:16px;">
+                    <label style="display:block;font-size:12px;font-weight:700;color:#555;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;">URL de tu servidor Evolution <span style="color:#888;font-weight:400;">— ej: https://evo.tuktuknorris.es</span></label>
+                    <input type="text" name="evo_url" value="<?= $esc($ak['evo_url'] ?? '') ?>" placeholder="https://evo.tudominio.com" style="<?= $inp_style ?>">
+                </div>
+                <div style="margin-bottom:16px;">
+                    <label style="display:block;font-size:12px;font-weight:700;color:#555;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;">Nombre de la instancia (instanceName)</label>
+                    <input type="text" name="evo_instance" value="<?= $esc($ak['evo_instance'] ?? '') ?>" placeholder="my-instance-name" style="<?= $inp_style ?>">
+                </div>
+                <div style="margin-bottom:16px;">
+                    <label style="display:block;font-size:12px;font-weight:700;color:#555;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;">API Key (Bearer token) <span style="color:#888;font-weight:400;">— empieza por sk_live_</span></label>
+                    <input type="password" name="evo_api_key" value="<?= $esc($ak['evo_api_key'] ?? '') ?>" placeholder="sk_live_..." style="<?= $inp_style ?>">
+                </div>
+                <div style="margin-bottom:0;">
+                    <label style="display:block;font-size:12px;font-weight:700;color:#555;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;">Número del admin (WhatsApp) <span style="color:#888;font-weight:400;">— solo dígitos con prefijo, ej: 34612345678</span></label>
+                    <input type="text" name="evo_admin_number" value="<?= $esc($ak['evo_admin_number'] ?? '') ?>" placeholder="34612345678" style="<?= $inp_style ?>">
                 </div>
             </div>
 

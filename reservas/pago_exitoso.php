@@ -41,6 +41,9 @@ if ($reserva && $session_id && !$reserva['pagado']) {
             $reserva['stripe_session_id'] = $session_id;
             $reserva['estado']            = 'confirmada';
             $pagado = true;
+            // Send email confirmation with PDF (pagado=1)
+            require_once __DIR__ . '/enviar_email.php';
+            enviarEmailReserva($reserva);
             // Send WhatsApp confirmation after successful payment
             require_once __DIR__ . '/enviar_whatsapp.php';
             enviarWhatsappReserva($reserva);

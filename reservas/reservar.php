@@ -107,6 +107,23 @@ try {
         ':mensaje'   => $mensaje,
     ]);
 
+    // Send email confirmation with PDF (non-blocking: ignore result)
+    require_once __DIR__ . '/enviar_email.php';
+    enviarEmailReserva([
+        'id'        => $id,
+        'nombre'    => $nombre,
+        'email'     => $email,
+        'telefono'  => $telefono,
+        'tipo_tour' => $tipo_tour,
+        'fecha'     => $fecha,
+        'hora'      => $hora,
+        'personas'  => $personas,
+        'monto'     => $monto,
+        'idioma'    => $idioma,
+        'mensaje'   => $mensaje,
+        'pagado'    => 0,
+    ]);
+
     // Send WhatsApp notification (non-blocking: ignore result)
     require_once __DIR__ . '/enviar_whatsapp.php';
     enviarWhatsappReserva([
