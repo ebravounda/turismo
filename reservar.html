@@ -605,8 +605,36 @@
 									</div>
 								</div>
 								<div class="campo" style="grid-column: 1 / -1;">
+									<label>Necesidades especiales <span style="font-weight:400;color:#888;">(selecciona todo lo que aplique)</span></label>
+									<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px;">
+										<label style="display:flex;align-items:center;gap:7px;background:#f9f9f9;border:1.5px solid #e2e5eb;border-radius:8px;padding:9px 14px;cursor:pointer;font-size:13px;color:#444;transition:border-color .2s;" class="nec_opt">
+											<input type="checkbox" name="necesidades[]" value="silla_nino" style="accent-color:#f0a500;width:16px;height:16px;">
+											🪑 Silla de niño
+										</label>
+										<label style="display:flex;align-items:center;gap:7px;background:#f9f9f9;border:1.5px solid #e2e5eb;border-radius:8px;padding:9px 14px;cursor:pointer;font-size:13px;color:#444;transition:border-color .2s;" class="nec_opt">
+											<input type="checkbox" name="necesidades[]" value="adulto_mayor" style="accent-color:#f0a500;width:16px;height:16px;">
+											👴 Asistencia adulto mayor
+										</label>
+										<label style="display:flex;align-items:center;gap:7px;background:#f9f9f9;border:1.5px solid #e2e5eb;border-radius:8px;padding:9px 14px;cursor:pointer;font-size:13px;color:#444;transition:border-color .2s;" class="nec_opt">
+											<input type="checkbox" name="necesidades[]" value="silla_ruedas" style="accent-color:#f0a500;width:16px;height:16px;">
+											♿ Silla de ruedas
+										</label>
+										<label style="display:flex;align-items:center;gap:7px;background:#f9f9f9;border:1.5px solid #e2e5eb;border-radius:8px;padding:9px 14px;cursor:pointer;font-size:13px;color:#444;transition:border-color .2s;" class="nec_opt">
+											<input type="checkbox" name="necesidades[]" value="movilidad_reducida" style="accent-color:#f0a500;width:16px;height:16px;">
+											🦽 Movilidad reducida
+										</label>
+										<label style="display:flex;align-items:center;gap:7px;background:#f9f9f9;border:1.5px solid #e2e5eb;border-radius:8px;padding:9px 14px;cursor:pointer;font-size:13px;color:#444;transition:border-color .2s;" class="nec_opt">
+											<input type="checkbox" name="necesidades[]" value="embarazada" style="accent-color:#f0a500;width:16px;height:16px;">
+											🤰 Embarazada
+										</label>
+									</div>
+									<style>
+										.nec_opt:has(input:checked) { border-color: #f0a500; background: #fffbf0; }
+									</style>
+								</div>
+								<div class="campo" style="grid-column: 1 / -1;">
 									<label>Comentarios o peticiones especiales</label>
-									<textarea name="mensaje" id="mensaje" placeholder="¿Celebras algo especial? ¿Necesitas accesibilidad? ¡Cuéntanos!"></textarea>
+									<textarea name="mensaje" id="mensaje" placeholder="¿Celebras algo especial? ¿Tienes alguna otra necesidad? ¡Cuéntanos!"></textarea>
 								</div>
 							</div>
 

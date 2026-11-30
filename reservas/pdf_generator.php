@@ -89,12 +89,14 @@ class ReservaPDF {
         if (!empty($r['fecha'])) {
             $fechaFmt = date('d/m/Y', strtotime($r['fecha']));
         }
+        $necesidades = !empty($r['necesidades']) ? $r['necesidades'] : '';
         $fields_tour = [
-            ['Tour:',     $r['tipo_tour'] ?? ''],
-            ['Fecha:',    $fechaFmt],
-            ['Hora:',     isset($r['hora']) ? substr($r['hora'], 0, 5) . ' h' : ''],
-            ['Personas:', (string)($r['personas'] ?? '')],
-            ['Idioma:',   $r['idioma']    ?? 'Espanol'],
+            ['Tour:',       $r['tipo_tour'] ?? ''],
+            ['Fecha:',      $fechaFmt],
+            ['Hora:',       isset($r['hora']) ? substr($r['hora'], 0, 5) . ' h' : ''],
+            ['Personas:',   (string)($r['personas'] ?? '')],
+            ['Idioma:',     $r['idioma'] ?? 'Espanol'],
+            ['Necesidades:', $necesidades ?: 'Ninguna'],
         ];
         foreach ($fields_tour as [$label, $val]) {
             $c .= "BT\n/F2 10 Tf\n{$margin} {$y} Td\n({$this->esc($label)}) Tj\nET\n";

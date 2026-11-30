@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS `reservas` (
     `personas`   TINYINT UNSIGNED                             NOT NULL DEFAULT 1,
     `tipo_tour`  VARCHAR(100)                                 NOT NULL,
     `idioma`     VARCHAR(30)                                  NOT NULL DEFAULT 'Español',
+    `necesidades` VARCHAR(255)                               NULL DEFAULT NULL,
     `mensaje`    TEXT                                         NULL,
     `estado`     ENUM('pendiente','confirmada','cancelada')   NOT NULL DEFAULT 'pendiente',
     `created_at` DATETIME                                     NOT NULL DEFAULT CURRENT_TIMESTAMP,

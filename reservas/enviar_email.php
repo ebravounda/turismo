@@ -17,13 +17,14 @@ function enviarEmailReserva(array $r): bool {
     $fromEmail = RESEND_FROM_EMAIL;
     $adminEmail = ADMIN_EMAIL;
 
-    $fechaFmt = !empty($r['fecha']) ? date('d/m/Y', strtotime($r['fecha'])) : '—';
-    $horaFmt  = !empty($r['hora'])  ? substr($r['hora'], 0, 5) . ' h' : '—';
-    $personas = (int)($r['personas'] ?? 1);
-    $pagado   = !empty($r['pagado']);
-    $montoStr = ($pagado && !empty($r['monto']) && $r['monto'] > 0)
+    $fechaFmt    = !empty($r['fecha']) ? date('d/m/Y', strtotime($r['fecha'])) : '—';
+    $horaFmt     = !empty($r['hora'])  ? substr($r['hora'], 0, 5) . ' h' : '—';
+    $personas    = (int)($r['personas'] ?? 1);
+    $pagado      = !empty($r['pagado']);
+    $montoStr    = ($pagado && !empty($r['monto']) && $r['monto'] > 0)
         ? number_format((float)$r['monto'], 2, ',', '.') . ' €'
         : 'A pagar el día del tour';
+    $necesidades = !empty($r['necesidades']) ? $r['necesidades'] : '';
 
     // Generate PDF
     $pdf     = (new ReservaPDF())->generate($r);
@@ -31,7 +32,7 @@ function enviarEmailReserva(array $r): bool {
     $pdfName = 'reserva-' . preg_replace('/[^A-Za-z0-9\-]/', '', $r['id'] ?? 'tuktuk') . '.pdf';
 
     // ── Email al cliente ───────────────────────────────────────────
-    $clientHtml = _ttn_email_html_cliente($r, $siteName, $sitePhone, $punto, $fechaFmt, $horaFmt, $personas, $montoStr);
+    $clientHtml = _ttn_email_html_cliente($r, $siteName, $sitePhone, $punto, $fechaFmt, $horaFmt, $personas, $montoStr, $necesidades);
     $okClient   = _ttn_resend_send(
         to:          [['email' => $r['email'], 'name' => $r['nombre']]],
         from:        "$siteName <$fromEmail>",
@@ -43,7 +44,7 @@ function enviarEmailReserva(array $r): bool {
 
     // ── Email al admin ─────────────────────────────────────────────
     if (!empty($adminEmail)) {
-        $adminHtml = _ttn_email_html_admin($r, $siteName, $fechaFmt, $horaFmt, $personas, $montoStr);
+        $adminHtml = _ttn_email_html_admin($r, $siteName, $fechaFmt, $horaFmt, $personas, $montoStr, $necesidades);
         _ttn_resend_send(
             to:          [['email' => $adminEmail, 'name' => "$siteName Admin"]],
             from:        "$siteName <$fromEmail>",
@@ -93,11 +94,14 @@ function _ttn_resend_send(array $to, string $from, string $subject, string $html
 }
 
 // ── HTML email cliente ─────────────────────────────────────────
-function _ttn_email_html_cliente(array $r, string $siteName, string $sitePhone, string $punto, string $fechaFmt, string $horaFmt, int $personas, string $montoStr): string {
+function _ttn_email_html_cliente(array $r, string $siteName, string $sitePhone, string $punto, string $fechaFmt, string $horaFmt, int $personas, string $montoStr, string $necesidades = ''): string {
     $nombre    = htmlspecialchars($r['nombre']    ?? '', ENT_QUOTES);
     $tour      = htmlspecialchars($r['tipo_tour'] ?? '', ENT_QUOTES);
     $id        = htmlspecialchars($r['id']        ?? '', ENT_QUOTES);
     $puntoHtml = nl2br(htmlspecialchars($punto, ENT_QUOTES));
+    $necRow    = $necesidades
+        ? "<tr><td style=\"color:#888;font-size:13px;\">Necesidades</td><td style=\"color:#e74c3c;font-weight:700;\">⚠️ " . htmlspecialchars($necesidades, ENT_QUOTES) . "</td></tr>"
+        : '';
     return <<<HTML
 <!DOCTYPE html>
 <html lang="es">
@@ -125,6 +129,7 @@ function _ttn_email_html_cliente(array $r, string $siteName, string $sitePhone, 
                 <tr><td style="color:#888;font-size:13px;">Hora</td><td style="color:#333;">{$horaFmt}</td></tr>
                 <tr><td style="color:#888;font-size:13px;">Personas</td><td style="color:#333;">{$personas}</td></tr>
                 <tr><td style="color:#888;font-size:13px;">Importe</td><td style="font-weight:700;color:#f0a500;">{$montoStr}</td></tr>
+                {$necRow}
               </table>
             </td></tr>
           </table>
@@ -157,7 +162,7 @@ HTML;
 }
 
 // ── HTML email admin ───────────────────────────────────────────
-function _ttn_email_html_admin(array $r, string $siteName, string $fechaFmt, string $horaFmt, int $personas, string $montoStr): string {
+function _ttn_email_html_admin(array $r, string $siteName, string $fechaFmt, string $horaFmt, int $personas, string $montoStr, string $necesidades = ''): string {
     $nombre   = htmlspecialchars($r['nombre']    ?? '', ENT_QUOTES);
     $email    = htmlspecialchars($r['email']     ?? '', ENT_QUOTES);
     $telefono = htmlspecialchars($r['telefono']  ?? '', ENT_QUOTES);
@@ -166,6 +171,11 @@ function _ttn_email_html_admin(array $r, string $siteName, string $fechaFmt, str
     $idioma   = htmlspecialchars($r['idioma']    ?? 'Español', ENT_QUOTES);
     $adminUrl = SITE_URL . '/reservas/admin.php';
 
+    $necAdminRow = '';
+    if (!empty($necesidades)) {
+        $n = htmlspecialchars($necesidades, ENT_QUOTES);
+        $necAdminRow = "<tr style=\"background:#fff3cd;\"><td style=\"color:#888;font-size:13px;border-bottom:1px solid #f0f0f0;padding:10px 12px;font-weight:700;\">⚠️ Necesidades</td><td style=\"border-bottom:1px solid #f0f0f0;padding:10px 12px;color:#c0392b;font-weight:700;\">$n</td></tr>";
+    }
     $mensajeRow = '';
     if (!empty($r['mensaje'])) {
         $m = nl2br(htmlspecialchars($r['mensaje'], ENT_QUOTES));
@@ -196,6 +206,7 @@ function _ttn_email_html_admin(array $r, string $siteName, string $fechaFmt, str
             <tr><td style="color:#888;font-size:13px;border-bottom:1px solid #f0f0f0;padding:10px 12px;">Personas</td><td style="border-bottom:1px solid #f0f0f0;padding:10px 12px;">{$personas}</td></tr>
             <tr style="background:#fafafa;"><td style="color:#888;font-size:13px;border-bottom:1px solid #f0f0f0;padding:10px 12px;">Importe</td><td style="font-weight:700;color:#f0a500;border-bottom:1px solid #f0f0f0;padding:10px 12px;">{$montoStr}</td></tr>
             <tr><td style="color:#888;font-size:13px;border-bottom:1px solid #f0f0f0;padding:10px 12px;">Idioma</td><td style="border-bottom:1px solid #f0f0f0;padding:10px 12px;">{$idioma}</td></tr>
+            {$necAdminRow}
             {$mensajeRow}
           </table>
 

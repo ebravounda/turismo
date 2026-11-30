@@ -22,9 +22,25 @@ $telefono  = clean($_POST['telefono']  ?? '');
 $fecha     = clean($_POST['fecha']     ?? '');
 $hora      = clean($_POST['hora']      ?? '');
 $personas  = max(1, min(20, (int)($_POST['personas'] ?? 1)));
-$tipo_tour = clean($_POST['tipo_tour'] ?? '');
-$idioma    = clean($_POST['idioma']    ?? 'Español');
-$mensaje   = clean($_POST['mensaje']   ?? '');
+$tipo_tour   = clean($_POST['tipo_tour'] ?? '');
+$idioma      = clean($_POST['idioma']    ?? 'Español');
+$mensaje     = clean($_POST['mensaje']   ?? '');
+
+// Special needs: array of checkboxes
+$nec_raw   = $_POST['necesidades'] ?? [];
+$nec_map   = [
+    'silla_nino'        => 'Silla de niño',
+    'adulto_mayor'      => 'Asistencia adulto mayor',
+    'silla_ruedas'      => 'Silla de ruedas',
+    'movilidad_reducida'=> 'Movilidad reducida',
+    'embarazada'        => 'Embarazada',
+];
+$necesidades_arr = [];
+foreach ((array)$nec_raw as $v) {
+    $v = preg_replace('/[^a-z_]/', '', $v);
+    if (isset($nec_map[$v])) $necesidades_arr[] = $nec_map[$v];
+}
+$necesidades = implode(', ', $necesidades_arr);
 
 // Load tours from tours_data.json (primary) or DB fallback
 $tours_data_file = __DIR__ . '/tours_data.json';
@@ -89,53 +105,57 @@ try {
     $db = getDB();
     $stmt = $db->prepare("
         INSERT INTO reservas
-            (id, nombre, email, telefono, fecha, hora, personas, monto, stripe_session_id, pagado, tipo_tour, idioma, mensaje, estado, created_at)
+            (id, nombre, email, telefono, fecha, hora, personas, monto, stripe_session_id, pagado, tipo_tour, idioma, necesidades, mensaje, estado, created_at)
         VALUES
-            (:id, :nombre, :email, :telefono, :fecha, :hora, :personas, :monto, NULL, 0, :tipo_tour, :idioma, :mensaje, 'pendiente', NOW())
+            (:id, :nombre, :email, :telefono, :fecha, :hora, :personas, :monto, NULL, 0, :tipo_tour, :idioma, :necesidades, :mensaje, 'pendiente', NOW())
     ");
     $stmt->execute([
-        ':id'        => $id,
-        ':nombre'    => $nombre,
-        ':email'     => $email,
-        ':telefono'  => $telefono,
-        ':fecha'     => $fecha,
-        ':hora'      => $hora,
-        ':personas'  => $personas,
-        ':monto'     => $monto,
-        ':tipo_tour' => $tipo_tour,
-        ':idioma'    => $idioma,
-        ':mensaje'   => $mensaje,
+        ':id'          => $id,
+        ':nombre'      => $nombre,
+        ':email'       => $email,
+        ':telefono'    => $telefono,
+        ':fecha'       => $fecha,
+        ':hora'        => $hora,
+        ':personas'    => $personas,
+        ':monto'       => $monto,
+        ':tipo_tour'   => $tipo_tour,
+        ':idioma'      => $idioma,
+        ':necesidades' => $necesidades ?: null,
+        ':mensaje'     => $mensaje ?: null,
     ]);
 
     // Send email confirmation with PDF (non-blocking: ignore result)
     require_once __DIR__ . '/enviar_email.php';
     enviarEmailReserva([
-        'id'        => $id,
-        'nombre'    => $nombre,
-        'email'     => $email,
-        'telefono'  => $telefono,
-        'tipo_tour' => $tipo_tour,
-        'fecha'     => $fecha,
-        'hora'      => $hora,
-        'personas'  => $personas,
-        'monto'     => $monto,
-        'idioma'    => $idioma,
-        'mensaje'   => $mensaje,
-        'pagado'    => 0,
+        'id'          => $id,
+        'nombre'      => $nombre,
+        'email'       => $email,
+        'telefono'    => $telefono,
+        'tipo_tour'   => $tipo_tour,
+        'fecha'       => $fecha,
+        'hora'        => $hora,
+        'personas'    => $personas,
+        'monto'       => $monto,
+        'idioma'      => $idioma,
+        'necesidades' => $necesidades,
+        'mensaje'     => $mensaje,
+        'pagado'      => 0,
     ]);
 
     // Send WhatsApp notification (non-blocking: ignore result)
     require_once __DIR__ . '/enviar_whatsapp.php';
     enviarWhatsappReserva([
-        'id'        => $id,
-        'nombre'    => $nombre,
-        'telefono'  => $telefono,
-        'tipo_tour' => $tipo_tour,
-        'fecha'     => $fecha,
-        'hora'      => $hora,
-        'personas'  => $personas,
-        'monto'     => $monto,
-        'pagado'    => 0,
+        'id'          => $id,
+        'nombre'      => $nombre,
+        'email'       => $email,
+        'telefono'    => $telefono,
+        'tipo_tour'   => $tipo_tour,
+        'fecha'       => $fecha,
+        'hora'        => $hora,
+        'personas'    => $personas,
+        'monto'       => $monto,
+        'necesidades' => $necesidades,
+        'pagado'      => 0,
     ]);
 
     echo json_encode([
